@@ -1,43 +1,39 @@
 import * as cdk from 'aws-cdk-lib/core';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import { Construct } from 'constructs';
-import * as path from 'path';
-import * as dotenv from 'dotenv';
-
-// Load environment variables from .env file
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 export class InfraStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
-    super(scope, id, props);
+  public readonly stageName: string;
 
-    const env = process.env.ENV || 'dev';
+  constructor(scope: Construct, id: string, stageName: string, props?: cdk.StackProps) {
+    super(scope, id, props);
+    this.stageName = stageName;
     
     // Create Users DynamoDB Table
     const usersTable = new dynamodb.Table(this, 'UsersTable', {
-      tableName: `users-${env}`,
+      tableName: `users-${this.stageName}`,
       partitionKey: {
         name: 'userId',
         type: dynamodb.AttributeType.STRING,
       },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      removalPolicy: env === 'prod' 
+      removalPolicy: this.stageName === 'prod' 
         ? cdk.RemovalPolicy.RETAIN 
         : cdk.RemovalPolicy.DESTROY,
-      pointInTimeRecovery: env === 'prod',
+      pointInTimeRecovery: this.stageName === 'prod',
     });
 
     // Output table name
     new cdk.CfnOutput(this, 'UsersTableName', {
       value: usersTable.tableName,
       description: 'Users DynamoDB Table Name',
-      exportName: `users-table-${env}`,
+      exportName: `users-table-${this.stageName}`,
     });
 
     new cdk.CfnOutput(this, 'UsersTableArn', {
       value: usersTable.tableArn,
       description: 'Users DynamoDB Table ARN',
-      exportName: `users-table-arn-${env}`,
+      exportName: `users-table-arn-${this.stageName}`,
     });
   }
 }

@@ -5,7 +5,10 @@
     "build": "tsc",
     "watch": "tsc -w",
     "test": "jest",
-    "cdk": "cdk"
+    "cdk": "cdk",
+    "deploy": "ts-node -P tsconfig.json bin/deploy.ts",
+    "destroy": "ts-node -P tsconfig.json bin/destroy.ts",
+    "synth": "cdk synth"
   },
   "devDependencies": {
     "@types/jest": "^30",
