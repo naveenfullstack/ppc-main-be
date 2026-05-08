@@ -1,0 +1,138 @@
+import { pool } from "../databases/client";
+
+interface Table {
+  name: string;
+  columns: {
+    name: string;
+    type: string;
+    constraints?: string;
+  }[];
+}
+
+// Define all tables and their columns
+const TABLES: Table[] = [
+  {
+    name: "users",
+    columns: [
+      { name: "id", type: "VARCHAR(255)", constraints: "PRIMARY KEY" },
+      { name: "name", type: "VARCHAR(255)" },
+      { name: "email", type: "VARCHAR(255) UNIQUE" },
+      { name: "password", type: "VARCHAR(255)" },
+      { name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "updated_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+    ],
+  },
+];
+
+// Check if table exists
+async function tableExists(tableName: string): Promise<boolean> {
+  try {
+    const result = await pool.query(
+      `SELECT EXISTS (
+        SELECT FROM information_schema.tables 
+        WHERE table_name = $1
+      )`,
+      [tableName]
+    );
+    return result.rows[0].exists;
+  } catch (error) {
+    console.error(`Error checking if table ${tableName} exists:`, error);
+    return false;
+  }
+}
+
+// Check if column exists
+async function columnExists(
+  tableName: string,
+  columnName: string
+): Promise<boolean> {
+  try {
+    const result = await pool.query(
+      `SELECT EXISTS (
+        SELECT FROM information_schema.columns 
+        WHERE table_name = $1 AND column_name = $2
+      )`,
+      [tableName, columnName]
+    );
+    return result.rows[0].exists;
+  } catch (error) {
+    console.error(`Error checking if column ${columnName} exists:`, error);
+    return false;
+  }
+}
+
+// Create table if it doesn't exist
+async function createTableIfNotExists(table: Table): Promise<void> {
+  const exists = await tableExists(table.name);
+
+  if (exists) {
+    console.log(`✓ Table "${table.name}" already exists`);
+    
+    // Add missing columns
+    for (const column of table.columns) {
+      const colExists = await columnExists(table.name, column.name);
+      
+      if (!colExists) {
+        try {
+          const constraints = column.constraints ? ` ${column.constraints}` : "";
+          await pool.query(
+            `ALTER TABLE ${table.name} ADD COLUMN ${column.name} ${column.type}${constraints}`
+          );
+          console.log(`  ✓ Added column "${column.name}" to table "${table.name}"`);
+        } catch (error) {
+          console.error(
+            `  ✗ Error adding column "${column.name}" to table "${table.name}":`,
+            error
+          );
+        }
+      } else {
+        console.log(`  ✓ Column "${column.name}" already exists`);
+      }
+    }
+  } else {
+    try {
+      const columnDefinitions = table.columns
+        .map((col) => {
+          const constraints = col.constraints ? ` ${col.constraints}` : "";
+          return `${col.name} ${col.type}${constraints}`;
+        })
+        .join(", ");
+
+      await pool.query(`CREATE TABLE ${table.name} (${columnDefinitions})`);
+      console.log(`✓ Created table "${table.name}"`);
+      
+      table.columns.forEach((col) => {
+        console.log(`  ✓ Added column "${col.name}"`);
+      });
+    } catch (error) {
+      console.error(`✗ Error creating table "${table.name}":`, error);
+    }
+  }
+}
+
+// Main function
+async function initializeDatabase(): Promise<void> {
+  console.log("🔧 Database configuration starting...\n");
+
+  try {
+    // Test connection
+    await pool.query("SELECT NOW()");
+    console.log("✓ Connected to PostgreSQL\n");
+
+    // Create tables
+    for (const table of TABLES) {
+      await createTableIfNotExists(table);
+      console.log();
+    }
+
+    console.log("✅ Database configuration completed!\n");
+  } catch (error) {
+    console.error("❌ Database configuration failed:", error);
+    process.exit(1);
+  } finally {
+    await pool.end();
+  }
+}
+
+// Run the initialization
+initializeDatabase();
