@@ -10,6 +10,7 @@ import {
   scan,
   tables 
 } from "./databases";
+import serviceRoutes from "./services";
 
 // Load environment variables
 dotenv.config();
@@ -31,6 +32,9 @@ app.get("/", (req, res) => {
 app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok", database: "connected" });
 });
+
+// Service Routes
+app.use("/api", serviceRoutes);
 
 // Example: Create user
 app.post("/users", async (req, res) => {

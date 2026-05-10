@@ -20,6 +20,25 @@ const TABLES: Table[] = [
       { name: "password", type: "VARCHAR(255)" },
       { name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
       { name: "updated_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "last_login", type: "TIMESTAMP" },
+      { name: "isBlocked", type: "BOOLEAN", constraints: "DEFAULT FALSE" },
+      { name: "workspaces", type: "TEXT[]" },
+      { name: "country", type: "VARCHAR(255)" },
+      { name: "city", type: "VARCHAR(255)" },
+      { name: "zipCode", type: "VARCHAR(255)" },
+      { name: "address", type: "VARCHAR(255)" },
+      { name: "contactNumber", type: "VARCHAR(255)" },
+      { name: "s3Url", type: "TEXT" },
+      { name: "assetUrl", type: "TEXT" },
+      { name: "firstName", type: "VARCHAR(255)" },
+      { name: "lastName", type: "VARCHAR(255)" },
+      { name: "oldPasswords", type: "VARCHAR(255)[]" },
+      { name: "twoStepEnabled", type: "BOOLEAN", constraints: "DEFAULT FALSE" },
+      { name : "otp", type: "VARCHAR(6)" },
+      { name: "otpExpiresAt", type: "TIMESTAMP" },
+      { name: "otpVerifiedAt", type: "TIMESTAMP" },
+      { name: "isGoogleAuth", type: "BOOLEAN" },
+      { name: "profileImage", type: "TEXT" }
     ],
   },
 ];
@@ -67,11 +86,11 @@ async function createTableIfNotExists(table: Table): Promise<void> {
 
   if (exists) {
     console.log(`✓ Table "${table.name}" already exists`);
-    
+
     // Add missing columns
     for (const column of table.columns) {
       const colExists = await columnExists(table.name, column.name);
-      
+
       if (!colExists) {
         try {
           const constraints = column.constraints ? ` ${column.constraints}` : "";
@@ -100,7 +119,7 @@ async function createTableIfNotExists(table: Table): Promise<void> {
 
       await pool.query(`CREATE TABLE ${table.name} (${columnDefinitions})`);
       console.log(`✓ Created table "${table.name}"`);
-      
+
       table.columns.forEach((col) => {
         console.log(`  ✓ Added column "${col.name}"`);
       });
