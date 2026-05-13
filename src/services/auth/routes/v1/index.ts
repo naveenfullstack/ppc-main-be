@@ -1,41 +1,31 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
+import { login } from './login';
+import { signup } from './signup';
+import { verify } from './verify';
+import { forgetPassword } from './forget-password';
+import { resetPassword } from './resetPassword';
+import { verifyResetOtp } from './verifyResetOtp';
+import { sendOTP, verifyOTP } from './twoStepLogin';
+import { getUserById } from './getUserById';
+import { updateUser } from './updateUser';
+import { googleAuth } from './googleAuth';
+import { jwtMiddleware } from '../../../../shared/middleware/jwtMiddleware';
 
 const router = Router();
 
-/**
- * POST /v1/login
- * User login endpoint
- * 
- * Request body:
- * {
- *   "email": "user@example.com",
- *   "password": "password"
- * }
- */
-router.post('/login', async (req: Request, res: Response) => {
-  try {
-    const { email, password } = req.body;
+// Authentication routes
+router.post('/login', login);
+router.post('/signup', signup);
+router.post('/verify', verify);
+router.post('/forget-password', forgetPassword);
+router.post('/reset-password', resetPassword);
+router.post('/verify-reset-otp', verifyResetOtp);
+router.post('/two-step-login', sendOTP);
+router.post('/two-step-login/verify', verifyOTP);
+router.post('/google', googleAuth);
 
-    // Validation
-    if (!email || !password) {
-      return res.status(400).json({
-        error: 'Missing required fields: email, password',
-      });
-    }
-
-    // TODO: Implement actual authentication logic
-    res.status(200).json({
-      success: true,
-      message: 'Login endpoint ready',
-      data: { email },
-    });
-  } catch (error) {
-    console.error('[Auth API] Error in /v1/login:', error);
-    res.status(500).json({
-      error: 'Failed to login',
-      message: error instanceof Error ? error.message : 'Unknown error',
-    });
-  }
-});
+// User management routes
+router.get('/user-detail', jwtMiddleware, getUserById);
+router.put('/user', jwtMiddleware, updateUser);
 
 export default router;

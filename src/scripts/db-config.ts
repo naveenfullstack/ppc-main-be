@@ -14,33 +14,60 @@ const TABLES: Table[] = [
   {
     name: "users",
     columns: [
-      { name: "id", type: "VARCHAR(255)", constraints: "PRIMARY KEY" },
-      { name: "name", type: "VARCHAR(255)" },
+      { name: "user_id", type: "VARCHAR(255)", constraints: "PRIMARY KEY" },
+      { name: "first_name", type: "VARCHAR(255)" },
+      { name: "last_name", type: "VARCHAR(255)" },
       { name: "email", type: "VARCHAR(255) UNIQUE" },
       { name: "password", type: "VARCHAR(255)" },
       { name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
       { name: "updated_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
       { name: "last_login", type: "TIMESTAMP" },
-      { name: "isBlocked", type: "BOOLEAN", constraints: "DEFAULT FALSE" },
+      { name: "is_blocked", type: "BOOLEAN", constraints: "DEFAULT FALSE" },
       { name: "workspaces", type: "TEXT[]" },
       { name: "country", type: "VARCHAR(255)" },
       { name: "city", type: "VARCHAR(255)" },
-      { name: "zipCode", type: "VARCHAR(255)" },
+      { name: "zip_code", type: "VARCHAR(255)" },
       { name: "address", type: "VARCHAR(255)" },
-      { name: "contactNumber", type: "VARCHAR(255)" },
-      { name: "s3Url", type: "TEXT" },
-      { name: "assetUrl", type: "TEXT" },
-      { name: "firstName", type: "VARCHAR(255)" },
-      { name: "lastName", type: "VARCHAR(255)" },
-      { name: "oldPasswords", type: "VARCHAR(255)[]" },
-      { name: "twoStepEnabled", type: "BOOLEAN", constraints: "DEFAULT FALSE" },
-      { name : "otp", type: "VARCHAR(6)" },
-      { name: "otpExpiresAt", type: "TIMESTAMP" },
-      { name: "otpVerifiedAt", type: "TIMESTAMP" },
-      { name: "isGoogleAuth", type: "BOOLEAN" },
-      { name: "profileImage", type: "TEXT" }
+      { name: "contact_number", type: "VARCHAR(255)" },
+      { name: "s3_url", type: "TEXT" },
+      { name: "asset_url", type: "TEXT" },
+      { name: "old_passwords", type: "VARCHAR(255)[]" },
+      { name: "two_step_enabled", type: "BOOLEAN", constraints: "DEFAULT FALSE" },
+      { name: "otp", type: "VARCHAR(6)" },
+      { name: "otp_expires_at", type: "TIMESTAMP" },
+      { name: "otp_verified_at", type: "TIMESTAMP" },
+      { name: "is_google_auth", type: "BOOLEAN" },
+      { name: "profile_image", type: "TEXT" }
     ],
   },
+  {
+    name: "workspaces",
+    columns: [
+      { name: "workspace_id", type: "TEXT", constraints: "PRIMARY KEY" },
+      { name: "subscription_id", type: "VARCHAR(255)" },
+      { name: "s3_url", type: "TEXT" },
+      { name: "company_name", type: "VARCHAR(255)" },
+      { name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "updated_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "super_admins", type: "TEXT[]" }
+    ]
+  },
+  {
+    name: "billing",
+    columns: [
+      { name: "billing_id", type: "TEXT", constraints: "PRIMARY KEY" },
+      { name: "workspace_id", type: "TEXT" },
+      { name: "account_credits", type: "BOOLEAN" },
+      { name: "available_credits", type: "NUMERIC" },
+      { name: "month_to_date_cost", type: "NUMERIC" },
+      { name: "created_at", type: "TIMESTAMP" },
+      { name: "updated_at", type: "TIMESTAMP" },
+      { name: "last_credit_admin", type: "TEXT" },
+      { name: "last_credit_update", type: "TIMESTAMP" },
+      { name : "subscription_id", type: "TEXT" },
+      { name : "plan_id", type: "TEXT" }
+    ]
+  }
 ];
 
 // Check if table exists
