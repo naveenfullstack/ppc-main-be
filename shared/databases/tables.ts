@@ -2,12 +2,10 @@
 export const tables = {
   USERS: "users",
   WORKSPACE: "workspaces",
-  ASSETS: "assets",
-  EARLY_ACCESS: "early_access",
-  WORK_REQUESTS: "work_requests",
-  DOMAINS: "domains",
+  DOMAINS: "domain",
   PASSWORDS: "passwords",
-  PROJECTS: "projects",
+  FOLDERS: "folders",
+  ASSETS : "assets",
 };
 
 export default tables;

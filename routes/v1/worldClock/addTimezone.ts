@@ -12,27 +12,26 @@ export const addTimezone = async (req: Request, res: Response): Promise<void> =>
 
     // Validate all timezones have required fields
     for (const tz of timezones) {
-      if (!tz.timezone || !tz.workspaceId) {
-        res.status(400).json({ error: 'Each timezone object must have timezone and workspaceId' });
+      if (!tz.timezone || !tz.workspaceId || !tz.countryName) {
+        res.status(400).json({ error: 'Each timezone object must have timezone, countryName, and workspaceId' });
         return;
       }
     }
 
     try {
       for (const tz of timezones) {
-        const { name, country, timezone, countryName, workspaceId } = tz;
+        const { name, timezone, countryName, workspaceId } = tz;
         const widgetId = uuidv4();
 
         const result = await pool.query(
-          `INSERT INTO world_clock (name, country, timezone, country_name, workspace_id, widget_id, created_at)
-           VALUES ($1, $2, $3, $4, $5, $6, NOW())
-           RETURNING id, name, country, timezone, country_name as "countryName", workspace_id as "workspaceId", widget_id as "widgetId", created_at as "createdAt"`,
-          [name, country, timezone, countryName, workspaceId, widgetId]
+          `INSERT INTO world_clock (name, timezone, country_name, workspace_id, widget_id, created_at)
+           VALUES ($1, $2, $3, $4, $5, NOW())
+           RETURNING name, timezone, country_name as "countryName", workspace_id as "workspaceId", widget_id as "widgetId", created_at as "createdAt"`,
+          [name, timezone, countryName, workspaceId, widgetId]
         );
 
         newTimezones.push({
           name: result.rows[0].name,
-          country: result.rows[0].country,
           timezone: result.rows[0].timezone,
           countryName: result.rows[0].countryName,
           workspaceId: result.rows[0].workspaceId,
@@ -48,7 +47,7 @@ export const addTimezone = async (req: Request, res: Response): Promise<void> =>
     }
   } else {
     // Single add
-    const { name, country, timezone, countryName, workspaceId } = body;
+    const { name, timezone, countryName, workspaceId } = body;
 
     if (!timezone || !workspaceId) {
       res.status(400).json({ error: 'timezone and workspaceId are required' });
@@ -59,15 +58,14 @@ export const addTimezone = async (req: Request, res: Response): Promise<void> =>
 
     try {
       const result = await pool.query(
-        `INSERT INTO world_clock (name, country, timezone, country_name, workspace_id, widget_id, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, NOW())
-         RETURNING id, name, country, timezone, country_name as "countryName", workspace_id as "workspaceId", widget_id as "widgetId", created_at as "createdAt"`,
-        [name, country, timezone, countryName, workspaceId, widgetId]
+        `INSERT INTO world_clock (name, timezone, country_name, workspace_id, widget_id, created_at)
+         VALUES ($1, $2, $3, $4, $5, NOW())
+         RETURNING name, timezone, country_name as "countryName", workspace_id as "workspaceId", widget_id as "widgetId", created_at as "createdAt"`,
+        [name, timezone, countryName, workspaceId, widgetId]
       );
 
       res.status(201).json({
         name: result.rows[0].name,
-        country: result.rows[0].country,
         timezone: result.rows[0].timezone,
         countryName: result.rows[0].countryName,
         workspaceId: result.rows[0].workspaceId,

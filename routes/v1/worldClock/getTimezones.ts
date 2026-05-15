@@ -11,7 +11,7 @@ export const getTimezones = async (req: Request, res: Response): Promise<void> =
 
   try {
     const result = await pool.query(
-      `SELECT id, name, country, timezone, country_name as "countryName", workspace_id as "workspaceId", widget_id as "widgetId", created_at as "createdAt"
+      `SELECT name, timezone, country_name as "countryName", workspace_id as "workspaceId", widget_id as "widgetId", created_at as "createdAt"
        FROM world_clock
        WHERE workspace_id = $1
        ORDER BY created_at DESC`,
@@ -20,7 +20,6 @@ export const getTimezones = async (req: Request, res: Response): Promise<void> =
 
     const timezones = result.rows.map(row => ({
       name: row.name,
-      country: row.country,
       timezone: row.timezone,
       countryName: row.countryName,
       workspaceId: row.workspaceId,

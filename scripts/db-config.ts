@@ -87,18 +87,58 @@ const TABLES: Table[] = [
     ]
   },
   {
-    name : "world_clock",
-    columns : [
-      {name: "id", type: "SERIAL", constraints: "PRIMARY KEY"},
-      {name : "name", type: "TEXT"},
-      {name: "workspace_id", type: "TEXT"},
-      {name: "city", type: "TEXT"},
-      {name: "widget_id", type: "TEXT"},
-      {name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP"},
-      {name : "country", type: "TEXT"},
-      {name : "country_name", type: "TEXT"},
-      {name : "timezone", type: "TEXT"}
-    
+    name: "world_clock",
+    columns: [
+      { name: "widget_id", type: "TEXT", constraints: "PRIMARY KEY" },
+      { name: "name", type: "TEXT" },
+      { name: "workspace_id", type: "TEXT" },
+      { name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "country_name", type: "TEXT" },
+      { name: "timezone", type: "TEXT" }
+
+    ]
+  },
+  {
+    name: "domain",
+    columns: [
+      { name: "domain_id", type: "TEXT", constraints: "PRIMARY KEY" },
+      { name: "domain_name", type: "TEXT" },
+      { name: "workspace_id", type: "TEXT" },
+      { name: "zone_id", type: "TEXT" },
+      { name: "pepcut_domain", type: "BOOLEAN" },
+      { name: "active", type: "BOOLEAN" },
+      { name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "updated_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" }
+    ]
+  },
+  {
+    name: "folders",
+    columns: [
+      { name: "folder_id", type: "TEXT", constraints: "PRIMARY KEY" },
+      { name: "folder_name", type: "TEXT" },
+      { name: "workspace_id", type: "TEXT" },
+      { name: "shared_urls", type: "TEXT[]" },
+      { name: "parent_folder_id", type: "TEXT" },
+      { name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "updated_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" }
+    ]
+  },
+  {
+    name: "assets",
+    columns: [
+      { name: "asset_id", type: "TEXT", constraints: "PRIMARY KEY" },
+      { name: "private", type: "BOOLEAN" },
+      { name: "workspace_id", type: "TEXT" },
+      { name: "size", type: "NUMERIC" },
+      { name: "file_type", type: "TEXT" },
+      { name: "file_id", type: "TEXT" },
+      { name: "folder_id", type: "TEXT" },
+      { name: "s3_url", type: "TEXT" },
+      {name : "s3_key", type: "TEXT"},
+      { name: "file_name", type: "TEXT" },
+      { name: "created_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "updated_at", type: "TIMESTAMP", constraints: "DEFAULT CURRENT_TIMESTAMP" },
+      { name: "preview", type: "JSONB" }
     ]
   }
 ];

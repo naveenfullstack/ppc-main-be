@@ -52,6 +52,31 @@ export const billingColumnMap = {
   lastCreditUpdate: 'last_credit_update',
 };
 
+export const folderColumnMap = {
+  folderId: 'folder_id',
+  folderName: 'folder_name',
+  workspaceId: 'workspace_id',
+  parentFolderId: 'parent_folder_id',
+  sharedUrls: 'shared_urls',
+  createdAt: 'created_at',
+  updatedAt: 'updated_at',
+};
+
+export const assetColumnMap = {
+  assetId: 'asset_id',
+  fileId: 'file_id',
+  fileName: 'file_name',
+  filetype: 'file_type',
+  size: 'size',
+  folderId: 'folder_id',
+  workspaceId: 'workspace_id',
+  s3Key: 's3_key',
+  s3Url: 's3_url',
+  preview: 'preview',
+  createdAt: 'created_at',
+  updatedAt: 'updated_at',
+};
+
 /**
  * Convert object keys from snake_case (DB) to camelCase (API)
  */

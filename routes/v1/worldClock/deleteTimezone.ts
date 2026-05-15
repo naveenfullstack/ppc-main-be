@@ -13,7 +13,7 @@ export const deleteTimezone = async (req: Request, res: Response): Promise<void>
     const result = await pool.query(
       `DELETE FROM world_clock
        WHERE widget_id = $1
-       RETURNING id`,
+       RETURNING widget_id`,
       [widgetId]
     );
 

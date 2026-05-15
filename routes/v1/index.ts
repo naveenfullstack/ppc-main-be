@@ -4,6 +4,8 @@ import authRoutes from './auth/index';
 import workspaceRoutes from './workspace/index';
 import passwordRoutes from './password/index';
 import worldClockRoutes from './worldClock/index';
+import domainRoutes from './domain/index';
+import mediaRoutes from './media/index';
 
 const router = Router();
 
@@ -13,5 +15,7 @@ router.use('/worldclock', worldClockRoutes);
 router.use('/auth', authRoutes);
 router.use('/workspaces', workspaceRoutes);
 router.use('/passwords', passwordRoutes);
+router.use('/domains', domainRoutes);
+router.use('/media', mediaRoutes);
 
 export default router;
