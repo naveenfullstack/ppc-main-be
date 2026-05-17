@@ -46,7 +46,7 @@ export const getWorkspaceAssets = async (
 
     // Fetch assets for the specific page
     const result = await pool.query(
-      `SELECT asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, preview, created_at, updated_at 
+      `SELECT asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at 
        FROM ${tables.ASSETS} 
        WHERE workspace_id = $1 AND folder_id IS NULL
        ORDER BY created_at DESC
@@ -67,7 +67,10 @@ export const getWorkspaceAssets = async (
     );
 
     const stats = statsResult.rows[0] || {};
-    const camelCaseAssets = dbRowsToCamelCase(result.rows, assetColumnMap);
+    const camelCaseAssets = dbRowsToCamelCase(result.rows, assetColumnMap).map((asset: any) => ({
+      ...asset,
+      s3_key: asset.s3Key,
+    }));
 
     res.status(200).json({
       success: true,

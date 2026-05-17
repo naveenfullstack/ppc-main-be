@@ -3,6 +3,8 @@ import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 export interface S3UploadOptions {
     bucketName?: string;
     metadata?: Record<string, string>;
+    isPrivate?: boolean; // If true, private access; if false, public read-only
+    isReduced?: boolean; // If true, upload compressed version; if false/null, upload original to root
 }
 
 export interface S3UploadResult {
@@ -17,7 +19,7 @@ export interface S3UploadResult {
  * @param fileBuffer - File buffer to upload
  * @param s3Key - S3 object key/path
  * @param contentType - File MIME type
- * @param options - Upload options (bucketName, metadata)
+ * @param options - Upload options (bucketName, metadata, isPrivate)
  * @returns Upload result with s3Url and s3Key
  */
 export async function uploadFileToS3(
@@ -27,7 +29,14 @@ export async function uploadFileToS3(
     options?: S3UploadOptions
 ): Promise<S3UploadResult> {
     try {
-        const bucketName = options?.bucketName || process.env.S3_BUCKET_NAME_CLIENT || 'client-media';
+        const isPrivate = options?.isPrivate ?? false; // Default to public read-only
+
+        // Select bucket suffix based on privacy setting
+        const bucketSuffix = isPrivate
+            ? process.env.S3_BUCKET_NAME_CLIENT_PRIVATE
+            : process.env.S3_BUCKET_NAME_CLIENT;
+
+        const bucketName = `${process.env.S3_BUCKET_NAME}-${process.env.ENV}-${bucketSuffix}`;
         const region = process.env.AWS_REGION || 'us-east-1';
         const accessKeyId = process.env.AWS_ACCESS_KEY_ID || '';
         const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY || '';
@@ -40,6 +49,7 @@ export async function uploadFileToS3(
             fileSize: fileBuffer.length,
             accessKeyId: accessKeyId ? accessKeyId.substring(0, 4) + '***' : 'MISSING',
             secretAccessKey: secretAccessKey ? '***' : 'MISSING',
+            isPrivate,
         });
 
         // Create S3Client for each request (like frontend does)
@@ -58,6 +68,7 @@ export async function uploadFileToS3(
             Body: fileBuffer,
             ContentType: contentType,
             Metadata: options?.metadata,
+            // ACLs are disabled on this bucket, use bucket policies for public access control
         });
 
         console.log('Sending upload command...', {
@@ -67,14 +78,14 @@ export async function uploadFileToS3(
         });
 
         const uploadResponse = await s3Client.send(uploadCommand);
-        
+
         console.log('S3 Upload Response:', {
             status: uploadResponse.$metadata?.httpStatusCode,
             requestId: uploadResponse.$metadata?.requestId,
         });
 
         // Generate S3 URL (without region in domain, matching AWS standard format)
-        const s3Url = `https://${bucketName}.s3.amazonaws.com/${s3Key}`;
+        const s3Url = `https://${bucketName}.s3.${process.env.AWS_REGION || 'us-east-1'}.amazonaws.com/${s3Key}`;
 
         console.log('Generated S3 URL:', s3Url);
 
@@ -148,13 +159,18 @@ export function getExtensionFromMimeType(mimeType: string): string {
  * @param workspaceId - Workspace ID
  * @param assetId - Asset ID
  * @param fileExtension - File extension
+ * @param isPreview - If true, upload to preview folder; if false/null, upload to workspace root
  * @returns S3 key path
  */
 export function generateS3Key(
     workspaceId: string,
     assetId: string,
-    fileExtension: string
+    fileExtension: string,
+    isPreview?: boolean
 ): string {
+    if (isPreview) {
+        return `${workspaceId}/previews/${assetId}.${fileExtension}`;
+    }
     return `${workspaceId}/${assetId}.${fileExtension}`;
 }
 
