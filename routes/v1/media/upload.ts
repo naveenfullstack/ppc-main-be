@@ -21,8 +21,11 @@ export const uploadAsset = async (
     }
 
     const { workspaceId, folderId, fileName } = req.body;
-    let isPrivate = req.body.private === 'true' || req.body.private === true;
-    let isReduced = req.body.isReduced === 'true' || req.body.isReduced === true;
+    const isPrivate =
+      String(req.body.isPrivate ?? 'false').toLowerCase() === 'true';
+
+    const isReduced =
+      String(req.body.reduce ?? 'false').toLowerCase() === 'true';
     const file = (req as any).file;
 
     // Validate required fields
@@ -53,12 +56,12 @@ export const uploadAsset = async (
     // Generate asset ID and prepare file info
     const assetId = generateAssetId();
     let fileExtension = fileName.split('.').pop() || '';
-    
+
     // If no valid extension found, use MIME type to determine extension
     if (!fileExtension || fileExtension === fileName) {
       fileExtension = getExtensionFromMimeType(file.mimetype);
     }
-    
+
     const sanitized = sanitizeFileName(fileName);
     const isImage = isImageFile(file.mimetype);
 
@@ -99,9 +102,9 @@ export const uploadAsset = async (
           // Save to PostgreSQL (compressed only)
           const insertResult = await pool.query(
             `INSERT INTO ${tables.ASSETS} 
-             (asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at) 
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())
-             RETURNING asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at`,
+             (asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at, private) 
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW(), $11)
+             RETURNING asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at, private`,
             [
               assetId,
               assetId,
@@ -113,6 +116,7 @@ export const uploadAsset = async (
               s3Result.s3Url,
               s3Result.s3Key,
               JSON.stringify([]), // No preview for reduced
+              isPrivate ? 'true' : 'false',
             ]
           );
 
@@ -193,9 +197,9 @@ export const uploadAsset = async (
           // Save to PostgreSQL (with preview)
           const insertResult = await pool.query(
             `INSERT INTO ${tables.ASSETS} 
-             (asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at) 
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())
-             RETURNING asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at`,
+             (asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at, private) 
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW(), $11)
+             RETURNING asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at, private`,
             [
               assetId,
               assetId,
@@ -207,6 +211,7 @@ export const uploadAsset = async (
               originalS3Result.s3Url,
               originalS3Result.s3Key,
               JSON.stringify([previewData]), // Store preview with metadata
+              isPrivate ? 'true' : 'false',
             ]
           );
 
@@ -260,9 +265,9 @@ export const uploadAsset = async (
       // Save to PostgreSQL
       const insertResult = await pool.query(
         `INSERT INTO ${tables.ASSETS} 
-         (asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at) 
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())
-         RETURNING asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at`,
+         (asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at, private) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW(), $11)
+         RETURNING asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at, private`,
         [
           assetId,
           assetId,
@@ -274,6 +279,7 @@ export const uploadAsset = async (
           s3Result.s3Url,
           s3Result.s3Key,
           JSON.stringify([]), // No preview for non-image files
+          isPrivate ? 'true' : 'false',
         ]
       );
 

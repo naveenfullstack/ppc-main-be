@@ -55,7 +55,7 @@ export const getFolderAssets = async (
 
     // Fetch assets for the specific page
     const result = await pool.query(
-      `SELECT asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at 
+      `SELECT asset_id, file_id, file_name, file_type, size, folder_id, workspace_id, s3_url, s3_key, preview, created_at, updated_at, private
        FROM ${tables.ASSETS} 
        WHERE folder_id = $1 AND workspace_id = $2 
        ORDER BY created_at DESC
@@ -79,6 +79,7 @@ export const getFolderAssets = async (
     const camelCaseAssets = dbRowsToCamelCase(result.rows, assetColumnMap).map((asset: any) => ({
       ...asset,
       s3_key: asset.s3Key,
+      private: asset.private,
     }));
 
     res.status(200).json({
