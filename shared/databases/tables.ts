@@ -6,6 +6,8 @@ export const tables = {
   PASSWORDS: "passwords",
   FOLDERS: "folders",
   ASSETS : "assets",
+  COLLECTIONS: "collections",
+  API_KEYS: "api_keys"
 };
 
 export default tables;

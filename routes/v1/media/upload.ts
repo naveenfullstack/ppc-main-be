@@ -116,7 +116,7 @@ export const uploadAsset = async (
               s3Result.s3Url,
               s3Result.s3Key,
               JSON.stringify([]), // No preview for reduced
-              isPrivate ? 'true' : 'false',
+              isPrivate,
             ]
           );
 
@@ -211,7 +211,7 @@ export const uploadAsset = async (
               originalS3Result.s3Url,
               originalS3Result.s3Key,
               JSON.stringify([previewData]), // Store preview with metadata
-              isPrivate ? 'true' : 'false',
+              isPrivate,
             ]
           );
 
@@ -279,7 +279,7 @@ export const uploadAsset = async (
           s3Result.s3Url,
           s3Result.s3Key,
           JSON.stringify([]), // No preview for non-image files
-          isPrivate ? 'true' : 'false',
+          isPrivate,
         ]
       );
 

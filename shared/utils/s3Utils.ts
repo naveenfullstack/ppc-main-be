@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 
 export interface S3UploadOptions {
     bucketName?: string;
@@ -106,6 +106,52 @@ export async function uploadFileToS3(
         return {
             success: false,
             error: error.message || 'Failed to upload to S3',
+        };
+    }
+}
+
+export async function deleteFileFromS3(
+    s3Key: string,
+    isPrivate?: boolean,
+): Promise<{ success: boolean; error?: string }> {
+    try {
+        const bucketSuffix = isPrivate
+            ? process.env.S3_BUCKET_NAME_CLIENT_PRIVATE
+            : process.env.S3_BUCKET_NAME_CLIENT;
+        const bucketName = `${process.env.S3_BUCKET_NAME}-${process.env.ENV}-${bucketSuffix}`;
+        const region = process.env.AWS_REGION || 'us-east-1';
+        const accessKeyId = process.env.AWS_ACCESS_KEY_ID || '';
+        const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY || '';
+
+        const s3Client = new S3Client({
+            region,
+            credentials: {
+                accessKeyId,
+                secretAccessKey,
+            },
+            forcePathStyle: false,
+        });
+
+        const deleteCommand = new DeleteObjectCommand({
+            Bucket: bucketName,
+            Key: s3Key,
+        });
+
+        await s3Client.send(deleteCommand);
+
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error deleting from S3:', {
+            message: error.message,
+            code: error.code,
+            name: error.name,
+            statusCode: error.$metadata?.httpStatusCode,
+            requestId: error.$metadata?.requestId,
+            stack: error.stack,
+        });
+        return {
+            success: false,
+            error: error.message || 'Failed to delete file from S3',
         };
     }
 }
