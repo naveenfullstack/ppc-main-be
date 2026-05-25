@@ -8,6 +8,8 @@ import { getAssetsByFolder } from './getAssetsByFolder';
 import { getSignedUrl } from './getSignedUrl';
 import upload from '../../../shared/middleware/uploadMiddleware';
 import { jwtMiddleware } from '../../../shared/middleware/jwtMiddleware';
+import uploadInternalAsset from './uploadInternal';
+import deleteInternalAsset from './deleteInternal';
 
 const router = Router();
 
@@ -28,6 +30,12 @@ router.get('/assets/folder', jwtMiddleware, getAssetsByFolder);
 
 // Generate signed S3 URL for any bucket/key
 router.post('/assets/signed-url', jwtMiddleware, getSignedUrl);
+
+// Upload asset to internal bucket
+router.post('/assets/upload/internal', jwtMiddleware, upload.single('file'), uploadInternalAsset);
+
+// Delete asset from internal bucket
+router.post('/assets/delete/internal', jwtMiddleware, deleteInternalAsset);
 
 // Mount folder routes
 router.use('/folders', jwtMiddleware, folderRoutes);
