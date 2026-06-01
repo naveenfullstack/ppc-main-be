@@ -8,6 +8,7 @@ import domainRoutes from './domain/index';
 import mediaRoutes from './media/index';
 import cmsRoutes from './cms/index';
 import apiRoutes from './api/index';
+import financeRoutes from './finance/index';
 
 const router = Router();
 
@@ -21,5 +22,6 @@ router.use('/domains', domainRoutes);
 router.use('/media', mediaRoutes);
 router.use('/cms', cmsRoutes);
 router.use('/api', apiRoutes);
+router.use('/finance', financeRoutes);
 
 export default router;

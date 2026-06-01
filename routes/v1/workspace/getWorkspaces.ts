@@ -13,7 +13,7 @@ export const getAllWorkspaces = async (req: Request, res: Response) => {
         }
 
         const workspacesResult = await pool.query(
-            `SELECT w.workspace_id, w.subscription_id, w.company_name, w.s3_url, w.super_admins, w.created_at, w.updated_at,
+            `SELECT w.workspace_id, w.subscription_id, w.company_name, w.s3_url, w.super_admins, w.business_balance, w.business_currency, w.created_at, w.updated_at,
               b.billing_id, b.account_credits, b.available_credits, b.month_to_date_cost, b.last_credit_admin, b.last_credit_update
        FROM workspaces w
        LEFT JOIN billing b ON w.subscription_id = b.billing_id
@@ -49,6 +49,8 @@ export const getAllWorkspaces = async (req: Request, res: Response) => {
                 companyName: workspace.company_name,
                 s3Url: workspace.s3_url,
                 superAdmins: superAdminDetails,
+                businessBalance: workspace.business_balance,
+                businessCurrency: workspace.business_currency,
                 createdAt: workspace.created_at,
                 updatedAt: workspace.updated_at,
             };
@@ -90,7 +92,7 @@ export const getWorkspaceById = async (req: Request, res: Response) => {
         }
 
         const workspaceResult = await pool.query(
-            `SELECT w.workspace_id, w.subscription_id, w.company_name, w.s3_url, w.super_admins, w.created_at, w.updated_at,
+            `SELECT w.workspace_id, w.subscription_id, w.company_name, w.s3_url, w.super_admins, w.business_balance, w.business_currency, w.created_at, w.updated_at,
               b.billing_id, b.account_credits, b.available_credits, b.month_to_date_cost, b.last_credit_admin, b.last_credit_update
        FROM workspaces w
        LEFT JOIN billing b ON w.subscription_id = b.billing_id
@@ -158,6 +160,8 @@ export const getWorkspaceById = async (req: Request, res: Response) => {
                 companyName: workspace.company_name,
                 s3Url: workspace.s3_url,
                 superAdmins: superAdminDetails,
+                businessBalance: workspace.business_balance,
+                businessCurrency: workspace.business_currency,
                 createdAt: workspace.created_at,
                 updatedAt: workspace.updated_at,
                 billing: workspace.billing_id ? {

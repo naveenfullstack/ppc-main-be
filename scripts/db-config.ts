@@ -59,6 +59,8 @@ const TABLES: Table[] = [
       { name: "subscription_id", type: "VARCHAR(255)" },
       { name: "s3_url", type: "TEXT" },
       { name: "company_name", type: "VARCHAR(255)" },
+      { name: "business_balance", type: "NUMERIC" },
+      { name: "business_currency", type: "VARCHAR(255)" },
       {
         name: "created_at",
         type: "TIMESTAMP",
@@ -223,6 +225,25 @@ const TABLES: Table[] = [
       { name: "is_active", type: "BOOLEAN" },
       { name: "created_at", type: "TIMESTAMP" },
       { name: "updated_at", type: "TIMESTAMP" },
+    ],
+  },
+  {
+    name: "categories",
+    columns: [
+      { name: "category_id", type: "TEXT", constraints: "PRIMARY KEY" },
+      { name: "name", type: "TEXT" },
+      { name : "is_income", type: "BOOLEAN" },
+      { name: "workspace_id", type: "TEXT" },
+      {
+        name: "created_at",
+        type: "TIMESTAMP",
+        constraints: "DEFAULT CURRENT_TIMESTAMP",
+      },
+      {
+        name: "updated_at",
+        type: "TIMESTAMP",
+        constraints: "DEFAULT CURRENT_TIMESTAMP",
+      },
     ],
   },
 ];

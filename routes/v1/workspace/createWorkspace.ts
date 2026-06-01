@@ -133,6 +133,8 @@ export const createWorkspace = async (req: Request, res: Response) => {
                     companyName: workspace.companyName,
                     s3Url: workspace.s3Url,
                     superAdmins: workspace.superAdmins,
+                    businessBalance: null,
+                    businessCurrency: null,
                     createdAt: workspace.createdAt,
                     updatedAt: workspace.updatedAt,
                 },

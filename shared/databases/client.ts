@@ -1,7 +1,12 @@
-import 'dotenv/config';
+import "dotenv/config";
 import { Pool } from "pg";
 
-const isProd = process.env.ENV === "prod" || process.env.NODE_ENV === "production";
+const env = (process.env.ENV || process.env.NODE_ENV || "").toLowerCase();
+const isProd = env === "prod" || env === "production";
+
+if (isProd && !process.env.DATABASE_URL?.trim()) {
+  throw new Error("DATABASE_URL is required in production environment");
+}
 
 export const pool = isProd
   ? new Pool({
